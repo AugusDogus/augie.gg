@@ -110,6 +110,8 @@ export function random(seed: number) {
 export type Artwork = {
   image: HTMLImageElement | ImageBitmap;
   bitmap: ImageBitmap;
+  /** The depth map (near is bright), for parallax; null plays without it. */
+  depth: ImageBitmap | null;
 };
 
 /** The painting through an <img>, for the page's capture tools. */
@@ -117,13 +119,19 @@ export async function loadArtwork(src: string): Promise<Artwork> {
   const image = new Image();
   image.src = src;
   await image.decode();
-  return { image, bitmap: await createImageBitmap(image) };
+  return { image, bitmap: await createImageBitmap(image), depth: null };
 }
 
 /** The painting from its file, decoded off the page: the worker's path. */
-export async function decodeArtwork(file: Blob): Promise<Artwork> {
-  const bitmap = await createImageBitmap(file);
-  return { image: bitmap, bitmap };
+export async function decodeArtwork(
+  file: Blob,
+  depthFile: Blob | null,
+): Promise<Artwork> {
+  const [bitmap, depth] = await Promise.all([
+    createImageBitmap(file),
+    depthFile ? createImageBitmap(depthFile) : null,
+  ]);
+  return { image: bitmap, bitmap, depth };
 }
 
 export type PrintedArt = {

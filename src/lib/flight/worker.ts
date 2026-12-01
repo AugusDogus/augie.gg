@@ -13,7 +13,13 @@ type Background = ReturnType<typeof createBackground>;
 const send = (message: FromRenderer) => postMessage(message);
 
 /** What the page last said, for a renderer still starting. */
-const page = { width: 0, height: 0, playing: false, hidden: false };
+const page = {
+  width: 0,
+  height: 0,
+  playing: false,
+  hidden: false,
+  look: { x: 0, y: 0 },
+};
 let begun: {
   sky: OffscreenCanvas;
   coarse: boolean;
@@ -39,6 +45,7 @@ async function create() {
       show: (live) => send({ type: "show", live }),
     });
     background.setHidden(page.hidden);
+    background.look(page.look.x, page.look.y);
     background.setPlaying(page.playing);
     // The page swaps the poster for #sky on "ready": let the first frame reach it first.
     requestAnimationFrame(() =>
@@ -67,7 +74,7 @@ addEventListener("message", (event: MessageEvent<ToRenderer>) => {
       void create();
       return;
     case "artwork":
-      artwork = decodeArtwork(message.file);
+      artwork = decodeArtwork(message.file, message.depth);
       // create() reports a failed decode; this only keeps the rejection
       // handled while the canvases are still to come.
       artwork.catch(() => undefined);
@@ -80,6 +87,10 @@ addEventListener("message", (event: MessageEvent<ToRenderer>) => {
       return;
     case "pointer":
       background?.[message.phase](message.sample);
+      return;
+    case "look":
+      page.look = { x: message.x, y: message.y };
+      background?.look(message.x, message.y);
       return;
     case "cancel":
       background?.cancel();

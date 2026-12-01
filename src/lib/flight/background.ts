@@ -79,6 +79,11 @@ export function createBackground(
     hidden = false,
     presenting = false,
     frameId = 0,
+    // Where the viewer looks from, eased toward the page's latest.
+    lookX = 0,
+    lookY = 0,
+    targetX = 0,
+    targetY = 0,
     // The canvas box in device px, at most 1.5 per CSS px.
     width = 0,
     height = 0;
@@ -135,6 +140,11 @@ export function createBackground(
       // Speeds use the real gap. Across a stall the simulation's clamped dt would
       // inflate them, so the pod sees no swipe over it.
       const sense = instrument.frame(policy.gap);
+      // Eased over the real gap; a phone's tilt jitters, so it eases longer.
+      const ease = 1 - Math.exp(-policy.gap / (coarse ? 0.45 : 0.15));
+      lookX += (targetX - lookX) * ease;
+      lookY += (targetY - lookY) * ease;
+      renderer.look(lookX, lookY);
       renderer.step(
         policy.dt,
         policy.gap > policy.dt ? { ...sense, previous: sense.hand } : sense,
@@ -180,6 +190,11 @@ export function createBackground(
     },
     cancel() {
       instrument.cancel();
+    },
+    /** Where the viewer looks from: the shift, in painting UV, one depth step from the focus. */
+    look(x: number, y: number) {
+      targetX = x;
+      targetY = y;
     },
     leave() {
       instrument.leave();

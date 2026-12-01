@@ -22,6 +22,8 @@ import { ART_HEIGHT, ART_WIDTH } from "./viewport";
 export type SurfaceSources = {
   print: PrintedArt;
   image: ImageBitmap;
+  /** The depth map (near is bright); null draws without parallax. */
+  depth: ImageBitmap | null;
   /** 600x437 RGBA: the baked lattice cells, with the rig code in alpha. */
   cells: Uint8Array;
   /** 600x437 RGB occluder layers. */
@@ -37,8 +39,14 @@ type Composite = {
   time: WebGLUniformLocation | null;
   brushes: WebGLUniformLocation | null;
   rig: WebGLUniformLocation | null;
+  look: WebGLUniformLocation | null;
+  /** Whether the depth map is on DEPTH_UNIT; without it the parallax stays off. */
+  depth: boolean;
   presenter: Presenter | null;
 };
+
+/** Units 0-7 hold the composite's and the sky layer's textures. */
+const DEPTH_UNIT = 8;
 
 type Programs = {
   sky: SkyPrograms;
@@ -228,6 +236,13 @@ export class FlowSurface {
     upload(0, gl.LINEAR, "printed artwork", print.canvas);
     upload(1, gl.LINEAR, "original artwork", image);
     upload(6, gl.LINEAR, "paint", print.sample);
+    // WebGL only promises 8 combined units; a GPU without a ninth plays flat.
+    const depth =
+      this.sources.depth !== null &&
+      gl.getParameter(gl.MAX_COMBINED_TEXTURE_IMAGE_UNITS) > DEPTH_UNIT &&
+      gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) > DEPTH_UNIT;
+    if (depth && this.sources.depth)
+      upload(DEPTH_UNIT, gl.LINEAR, "depth map", this.sources.depth);
     // Raw bytes: the alpha channel is a rig code, not opacity.
     this.scope.texture(2, gl.NEAREST, "print cell");
     gl.texImage2D(
@@ -249,6 +264,8 @@ export class FlowSurface {
       ["paint", 6],
       ["light", LIGHT_UNIT],
       ["whales", WHALE_UNIT],
+      // Unbound without a depth map; the zero look then never reads it.
+      ["depthMap", depth ? DEPTH_UNIT : 0],
     ] as const)
       gl.uniform1i(gl.getUniformLocation(program, name), unit);
     gl.uniform1f(gl.getUniformLocation(program, "enabled"), 1);
@@ -259,6 +276,8 @@ export class FlowSurface {
       time: gl.getUniformLocation(program, "time"),
       brushes: gl.getUniformLocation(program, "brushes[0]"),
       rig: gl.getUniformLocation(program, "rig[0]"),
+      look: gl.getUniformLocation(program, "look"),
+      depth,
       presenter: this.presenter(programs.present, quad),
     };
   }
@@ -298,6 +317,16 @@ export class FlowSurface {
       );
     }
   };
+
+  private lookFrom: [number, number] = [0, 0];
+
+  /**
+   * Where the viewer looks from, for the depth parallax: the shift, in
+   * painting UV, of a point one full depth step nearer than the focus.
+   */
+  look(x: number, y: number) {
+    this.lookFrom = [x, y];
+  }
 
   /** The art-space frame on the canvas at 1200x874, for drawImage; null while the context is lost. */
   render(time: number, brushes: FlowState["brushes"], sky: SkyFrame) {
@@ -363,6 +392,8 @@ export class FlowSurface {
     gl.uniform4fv(composite.brushes, this.brushData);
     gl.uniform4fv(composite.rig, sky.rig);
     gl.uniform1f(composite.time, time);
+    const [x, y] = composite.depth ? this.lookFrom : [0, 0];
+    gl.uniform2f(composite.look, x, y);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }

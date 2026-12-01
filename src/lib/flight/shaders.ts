@@ -10,6 +10,9 @@ import {
 import { rigGlsl } from "./subjects";
 import { PAINT_ZOOM } from "./viewport";
 
+/** The depth that holds still under parallax: nearer moves one way, farther the other. */
+const PARALLAX_FOCUS = "0.3";
+
 const vec3 = (values: readonly number[]) => `vec3(${values.join(", ")})`;
 
 export const FULLSCREEN_VERTEX = `
@@ -37,6 +40,8 @@ uniform float time;
 uniform float enabled;
 uniform vec4 brushes[8];
 uniform vec4 rig[3];
+uniform sampler2D depthMap;
+uniform vec2 look;
 varying vec2 uv;
 const vec2 CELLS = vec2(600., 437.);
 const vec2 ART = vec2(1200., 874.);
@@ -102,6 +107,15 @@ void main() {
   drift.y += vessel * sin(time * .4) * .002;
   vec2 point = uv + (drift + wind) * .35 * enabled;
   point = (point - .5) * mix(1., ${PAINT_ZOOM}, enabled) + .5;
+  // Depth parallax: a point at depth d shows shifted by (d - focus) * look, so
+  // the source of this pixel solves s + shift(s) = point. A few fixed-point
+  // steps find it; at an edge between depths they settle on one side.
+  if (dot(look, look) > 0.) {
+    vec2 source = point;
+    for (int i = 0; i < 3; i++)
+      source = point - (texture2D(depthMap, source).r - ${PARALLAX_FOCUS}) * look;
+    point = source;
+  }
   point = clamp(point, .001, .999);
   vec2 push = vec2(0.);
   float weight = 0.;

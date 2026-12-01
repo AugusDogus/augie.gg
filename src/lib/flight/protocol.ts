@@ -14,10 +14,18 @@ export type ToRenderer =
       playing: boolean;
       hidden: boolean;
     }
-  /** The painting's file, once downloaded. */
-  | { type: "artwork"; file: Blob }
+  /**
+   * The painting's file, once downloaded, with its depth map (near is
+   * bright) when that loaded too.
+   */
+  | { type: "artwork"; file: Blob; depth: Blob | null }
   | { type: "resize"; width: number; height: number }
   | { type: "pointer"; phase: "move" | "down" | "up"; sample: PointerSample }
+  /**
+   * Where the viewer looks from: the shift, in painting UV, of a point one
+   * full depth step nearer than the focus. Zero is straight on.
+   */
+  | { type: "look"; x: number; y: number }
   | { type: "cancel" }
   | { type: "leave" }
   | { type: "playing"; value: boolean }

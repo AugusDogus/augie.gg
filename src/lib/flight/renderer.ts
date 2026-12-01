@@ -55,6 +55,7 @@ export class FlightRenderer {
         {
           print,
           image: art.bitmap,
+          depth: art.depth,
           cells: rigCells(print.cells, rigMap(print.sample)),
           mask,
           streams: pod.streams,
@@ -68,6 +69,11 @@ export class FlightRenderer {
       // A no-op once the surface took it; otherwise a failed bake would strand the context.
       start?.dispose();
     }
+  }
+
+  /** Where the viewer looks from, for the depth parallax: see FlowSurface.look. */
+  look(x: number, y: number) {
+    this.surface?.look(x, y);
   }
 
   get accelerated() {

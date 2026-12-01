@@ -359,18 +359,3 @@
     transform: translateY(12px);
   }
 }
-/* The parallax artwork takes the poster's box and feather, and fades in over
-   it once its depth is live. */
-.artwork-parallax {
-  background: none;
-  opacity: 0;
-  transition: opacity 450ms ease-out;
-}
-.artwork-parallax:has(> [data-state="ready"]) {
-  opacity: 1;
-}
-.artwork-parallax > img-auto-parallax {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
