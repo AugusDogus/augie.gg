@@ -73,7 +73,7 @@ export function FlightBackground() {
     let disposed = false;
     let element: HTMLElement | null = null;
     let askGyro: (() => void) | null = null;
-    let stopTilt: (() => void) | null = null;
+    let stopSteering: (() => void) | null = null;
     void import("img-auto-parallax").then(
       ({
         defineImgAutoParallax,
@@ -96,7 +96,10 @@ export function FlightBackground() {
         const phone = matchMedia("(max-width: 1000px)").matches;
         parallaxArt.strength = phone ? 0.06 : 0.03;
         parallaxArt.smoothing = phone ? 450 : 150;
-        parallaxArt.trigger = phone ? "manual" : "page-hover gyro";
+        // Steered here rather than by the element's own triggers: its
+        // page-hover only moves the art while the pointer is over it, and on
+        // desktop the pointer mostly sits over the text column beside it.
+        parallaxArt.trigger = "manual";
         parallaxArt.disabled = !activeRef.current;
         parallaxArt.addEventListener("parallax-error", (event) =>
           console.warn(
@@ -106,7 +109,9 @@ export function FlightBackground() {
         );
         host.current.append(parallaxArt);
         parallax.current = parallaxArt;
-        if (phone) stopTilt = steerByTilt(parallaxArt);
+        stopSteering = phone
+          ? steerByTilt(parallaxArt)
+          : steerByPointer(parallaxArt);
         // iOS shares the tilt only once asked from a tap, and the art takes no taps.
         if (getGyroPermission() === "prompt") {
           askGyro = () => void requestGyroPermission();
@@ -117,7 +122,7 @@ export function FlightBackground() {
     return () => {
       disposed = true;
       if (askGyro) document.removeEventListener("click", askGyro);
-      stopTilt?.();
+      stopSteering?.();
       element?.remove();
       parallax.current = null;
     };
@@ -138,7 +143,7 @@ const TILT_RANGE = 18;
 /** How far the resting angle follows the held angle per sensor reading. */
 const REST_FOLLOW = 0.02;
 /**
- * Vertical tilt moves the art less than sideways tilt: the whale's hull and
+ * Vertical input moves the art less than sideways input: the whale's hull and
  * the cloud line are long horizontal edges, and a vertical shift smears the
  * whole length of them.
  */
@@ -148,9 +153,12 @@ const VERTICAL_GAIN = 0.35;
  * Steers the art from the phone's tilt, as the element's own `gyro` trigger
  * does, but with the vertical axis damped. Returns the unsubscribe.
  */
-function steerByTilt(art: { setPointer(x: number | null, y?: number): void }) {
+type Steerable = { setPointer(x: number | null, y?: number): void };
+
+const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+
+function steerByTilt(art: Steerable) {
   let rest: [number, number] | null = null;
-  const clamp = (value: number) => Math.max(-1, Math.min(1, value));
   const onTilt = (event: DeviceOrientationEvent) => {
     if (event.beta === null || event.gamma === null) return;
     const angle = (((screen.orientation?.angle ?? 0) % 360) + 360) % 360;
@@ -172,4 +180,25 @@ function steerByTilt(art: { setPointer(x: number | null, y?: number): void }) {
   };
   window.addEventListener("deviceorientation", onTilt);
   return () => window.removeEventListener("deviceorientation", onTilt);
+}
+
+/**
+ * Steers the art from the mouse anywhere in the window, with the vertical
+ * axis damped; leaving the window lets it sway again. Returns the unsubscribe.
+ */
+function steerByPointer(art: Steerable) {
+  const onMove = (event: PointerEvent) => {
+    if (event.pointerType === "touch") return;
+    art.setPointer(
+      clamp((event.clientX / innerWidth) * 2 - 1),
+      clamp((event.clientY / innerHeight) * 2 - 1) * VERTICAL_GAIN,
+    );
+  };
+  const onLeave = () => art.setPointer(null);
+  window.addEventListener("pointermove", onMove, { passive: true });
+  document.documentElement.addEventListener("pointerleave", onLeave);
+  return () => {
+    window.removeEventListener("pointermove", onMove);
+    document.documentElement.removeEventListener("pointerleave", onLeave);
+  };
 }
