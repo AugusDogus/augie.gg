@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import depth from "~/assets/flight-depth.png";
 import poster from "~/assets/flight-poster.avif";
-import { startFlight, type Flight } from "~/lib/flight/page";
+import type { Flight } from "~/lib/flight/page";
 import artwork from "../../public/flight4cover_redux_spread.jpg";
 
 /**
@@ -53,53 +54,67 @@ export function usePlaying() {
 }
 
 /**
- * The painting behind every page: its poster, and over it the canvases the
- * renderer draws from its own thread (lib/flight/page.ts), so nothing here
- * waits on WebGL. Browsers that cannot draw a canvas from a worker keep the
- * poster.
+ * The painting behind every page: its poster, and over it the artwork with
+ * depth parallax (img-auto-parallax, WebGPU). The depth map is precomputed
+ * (src/assets/flight-depth.png), so no model loads in the browser. The art
+ * follows the pointer anywhere on the page, or the phone's tilt; browsers
+ * without WebGPU keep the poster.
  */
 export function FlightBackground() {
-  const frame = useRef<HTMLDivElement>(null);
-  const flight = useRef<Flight | null>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const parallax = useRef<HTMLElement | null>(null);
   const { playing: active } = usePlaying();
   const activeRef = useRef(active);
-  const [ready, setReady] = useState(false);
   useEffect(() => {
     activeRef.current = active;
-    flight.current?.setPlaying(active);
+    parallax.current?.toggleAttribute("disabled", !active);
   }, [active]);
   useEffect(() => {
-    flight.current = startFlight(frame.current, {
-      artwork: artwork.src,
-      playing: activeRef.current,
-      onReady: () => setReady(true),
-      onFailed(reason) {
-        console.warn(
-          "The animated artwork could not run. The pre-rendered background remains available.",
-          reason,
+    let disposed = false;
+    let element: HTMLElement | null = null;
+    let askGyro: (() => void) | null = null;
+    void import("img-auto-parallax").then(
+      ({ defineImgAutoParallax, getGyroPermission, requestGyroPermission }) => {
+        if (disposed || !host.current) return;
+        defineImgAutoParallax();
+        element = document.createElement("img-auto-parallax");
+        element.setAttribute("src", artwork.src);
+        element.setAttribute("src-depth", depth.src);
+        element.setAttribute("alt", "");
+        element.setAttribute("trigger", "page-hover gyro");
+        element.setAttribute("idle", "sway");
+        element.setAttribute("strength", "0.03");
+        element.setAttribute("focus-depth", "0.3");
+        element.toggleAttribute("disabled", !activeRef.current);
+        element.addEventListener("parallax-error", (event) =>
+          console.warn(
+            "The parallax artwork could not run. The poster remains in place.",
+            event,
+          ),
         );
-        flight.current = null;
-        live = null;
-        setReady(false);
+        host.current.append(element);
+        parallax.current = element;
+        // iOS shares the tilt only once asked from a tap, and the art takes no taps.
+        if (getGyroPermission() === "prompt") {
+          askGyro = () => void requestGyroPermission();
+          document.addEventListener("click", askGyro, { once: true });
+        }
       },
-    });
-    live = flight.current;
-    if (process.env.NODE_ENV === "development")
-      void import("~/lib/flight/poster").then((tools) =>
-        tools.installFlightDebug(artwork.src),
-      );
+    );
     return () => {
-      flight.current?.dispose();
-      flight.current = null;
-      live = null;
+      disposed = true;
+      if (askGyro) document.removeEventListener("click", askGyro);
+      element?.remove();
+      parallax.current = null;
     };
   }, []);
   return (
-    <div ref={frame} className="artwork" data-ready={ready} aria-hidden="true">
+    <div className="artwork" aria-hidden="true">
       <div
         className="artwork-poster"
         dangerouslySetInnerHTML={{ __html: POSTER }}
       />
+      <div ref={host} className="artwork-poster artwork-parallax" />
     </div>
   );
 }
