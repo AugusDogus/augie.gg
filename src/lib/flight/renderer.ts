@@ -73,8 +73,10 @@ export class FlightRenderer {
 
   /** Where the viewer looks from, for the depth parallax: see FlowSurface.look. */
   look(x: number, y: number) {
+    this.lookFrom = { x, y };
     this.surface?.look(x, y);
   }
+  private lookFrom = { x: 0, y: 0 };
 
   get accelerated() {
     return this.surface !== null;
@@ -90,6 +92,7 @@ export class FlightRenderer {
     this.elapsed += dt;
     this.flow.step(dt, pointer);
     this.specks.step(dt, this.elapsed, pointer);
+    this.specks.follow(dt, this.lookFrom);
     this.pod.step(dt, sense);
   }
 
@@ -104,7 +107,7 @@ export class FlightRenderer {
         this.elapsed,
         this.flow.brushes,
         this.pod.write(),
-        this.specks.points,
+        this.specks.shown(),
         width,
         height,
       ) ?? false
@@ -122,7 +125,7 @@ export class FlightRenderer {
     context.beginPath();
     context.rect(0, 0, ART_WIDTH, ART_HEIGHT);
     context.clip();
-    drawSpecks(context, this.specks.points);
+    drawSpecks(context, this.specks.shown());
     context.restore();
   }
 

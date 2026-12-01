@@ -2,6 +2,9 @@ export const ART_WIDTH = 1200,
   ART_HEIGHT = 874,
   PAINT_ZOOM = 0.94;
 
+/** The depth (0 far, 1 near) that holds still under the parallax. */
+export const PARALLAX_FOCUS = 0.3;
+
 /**
  * The edge feather in art px: a wide fit fades the art in across x 0..wide,
  * a tall fit fades it out across y tall..ART_HEIGHT.

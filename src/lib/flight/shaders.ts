@@ -8,10 +8,7 @@ import {
   WHALE_WAKES,
 } from "./streams";
 import { rigGlsl } from "./subjects";
-import { PAINT_ZOOM } from "./viewport";
-
-/** The depth that holds still under parallax: nearer moves one way, farther the other. */
-const PARALLAX_FOCUS = "0.3";
+import { PAINT_ZOOM, PARALLAX_FOCUS } from "./viewport";
 
 const vec3 = (values: readonly number[]) => `vec3(${values.join(", ")})`;
 
@@ -56,6 +53,18 @@ vec3 lattice(vec3 color, float t) {
   return clamp(floor(clamp((color - .5) * 1.1 + .5, 0., 1.) * 3. + t), 0., 3.) / 3.;
 }
 ${rigGlsl()}
+/**
+ * Depth parallax, in UV: a point at depth d shows shifted by (d - focus) *
+ * look, so the paint printed at 'at' comes from s where s + shift(s) = at. A
+ * few fixed-point steps find it; at an edge between depths they settle on one
+ * side.
+ */
+vec2 parallax(vec2 at) {
+  vec2 source = at;
+  for (int i = 0; i < 3; i++)
+    source = at - (texture2D(depthMap, source).r - ${PARALLAX_FOCUS.toFixed(2)}) * look;
+  return at - source;
+}
 vec3 filtered(vec2 point) {
   vec3 art = texture2D(artwork, point).rgb;
   vec2 cell = floor(point * CELLS), center = (cell + .5) / CELLS;
@@ -64,9 +73,15 @@ vec3 filtered(vec2 point) {
   // Alpha carries the rig: 32 * subject + matte weight (0..31).
   float code = floor(baked.a * 255. + .5), id = floor(code / 32.);
   float w = (code - 32. * id) / 31., live = w * rig[2].z;
-  if (beads.r + beads.g + body.a < .002 && live <= 0.) return art;
+  // The painting moves under the parallax as rigged subjects do: re-printed
+  // from the shifted paint onto the same fixed dither cells, so the print's
+  // dots, currents, and whales hold still over it.
+  float shifting = step(1e-12, dot(look, look));
+  if (beads.r + beads.g + body.a < .002 && live <= 0. && shifting <= 0.) return art;
   float t = threshold(cell);
   vec2 du = live > 0. ? w * rigOffset(id, (cell + .5) * 2.) / ART : vec2(0.);
+  if (shifting > 0.) du += parallax(center);
+  live = max(live, shifting);
   vec3 tone = texture2D(paint, center - du).rgb;
   vec3 base = baked.rgb, printed = live > 0. ? lattice(tone, t) : base;
   vec3 original = texture2D(originalArt, point).rgb;
@@ -107,15 +122,6 @@ void main() {
   drift.y += vessel * sin(time * .4) * .002;
   vec2 point = uv + (drift + wind) * .35 * enabled;
   point = (point - .5) * mix(1., ${PAINT_ZOOM}, enabled) + .5;
-  // Depth parallax: a point at depth d shows shifted by (d - focus) * look, so
-  // the source of this pixel solves s + shift(s) = point. A few fixed-point
-  // steps find it; at an edge between depths they settle on one side.
-  if (dot(look, look) > 0.) {
-    vec2 source = point;
-    for (int i = 0; i < 3; i++)
-      source = point - (texture2D(depthMap, source).r - ${PARALLAX_FOCUS}) * look;
-    point = source;
-  }
   point = clamp(point, .001, .999);
   vec2 push = vec2(0.);
   float weight = 0.;

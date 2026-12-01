@@ -1,5 +1,13 @@
 import type { Pointer } from "./flow";
 import type { Context2D } from "./texture";
+import { ART_HEIGHT, ART_WIDTH, PARALLAX_FOCUS } from "./viewport";
+
+/**
+ * The dust's parallax spring: stiff enough to keep up with a turn of the
+ * view, loose enough to overshoot it and swing back, as a mass in air would.
+ */
+const SWAY_STIFFNESS = 40,
+  SWAY_DAMPING = 3.8;
 type SpeckBase = {
   id: number;
   x: number;
@@ -20,6 +28,12 @@ export class Specks {
   nextId = 300;
   pointer: Pick<Pointer, "x" | "y"> | null = null;
   emission = 0;
+  /**
+   * The parallax the dust has caught up to, in painting UV per unit of depth
+   * from the focus. The spring is linear, so one state serves every speck: a
+   * speck sways by its depth's share of it.
+   */
+  private sway = { x: 0, y: 0, vx: 0, vy: 0 };
   points: Speck[] = Array.from({ length: 300 }, (_, id) => {
     const depth = 0.15 + ((id * 0.6180339) % 1) * 0.85;
     return {
@@ -74,6 +88,33 @@ export class Specks {
       }
     }
     this.pointer = { x: pointer.x, y: pointer.y };
+  }
+
+  /** Springs the dust's sway toward `look`, the painting's own parallax. */
+  follow(dt: number, look: { x: number; y: number }) {
+    const sway = this.sway;
+    // Substeps keep the spring stable through a long frame.
+    const steps = Math.ceil(dt * 120);
+    const h = dt / Math.max(1, steps);
+    for (let i = 0; i < steps; i++) {
+      sway.vx +=
+        (SWAY_STIFFNESS * (look.x - sway.x) - SWAY_DAMPING * sway.vx) * h;
+      sway.vy +=
+        (SWAY_STIFFNESS * (look.y - sway.y) - SWAY_DAMPING * sway.vy) * h;
+      sway.x += sway.vx * h;
+      sway.y += sway.vy * h;
+    }
+  }
+
+  /** The specks where they show, swayed by the parallax. */
+  shown(): readonly Speck[] {
+    const { x, y } = this.sway;
+    if (Math.abs(x) + Math.abs(y) < 1e-6) return this.points;
+    return this.points.map((point) => ({
+      ...point,
+      x: point.x + (point.depth - PARALLAX_FOCUS) * x * ART_WIDTH,
+      y: point.y + (point.depth - PARALLAX_FOCUS) * y * ART_HEIGHT,
+    }));
   }
 
   spawn(pointer: Pointer, dx: number, dy: number, time: number) {
