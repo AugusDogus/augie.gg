@@ -83,7 +83,12 @@ export function FlightBackground() {
         element.setAttribute("alt", "");
         element.setAttribute("trigger", "page-hover gyro");
         element.setAttribute("idle", "sway");
-        element.setAttribute("strength", "0.03");
+        // A phone shows the art as a short strip, where 3% of its height is a
+        // few px: push it further there.
+        element.setAttribute(
+          "strength",
+          matchMedia("(max-width: 1000px)").matches ? "0.08" : "0.03",
+        );
         element.setAttribute("focus-depth", "0.3");
         element.toggleAttribute("disabled", !activeRef.current);
         element.addEventListener("parallax-error", (event) =>
