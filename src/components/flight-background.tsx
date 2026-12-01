@@ -73,32 +73,40 @@ export function FlightBackground() {
     let disposed = false;
     let element: HTMLElement | null = null;
     let askGyro: (() => void) | null = null;
+    let stopTilt: (() => void) | null = null;
     void import("img-auto-parallax").then(
-      ({ defineImgAutoParallax, getGyroPermission, requestGyroPermission }) => {
+      ({
+        defineImgAutoParallax,
+        getGyroPermission,
+        requestGyroPermission,
+        ImgAutoParallaxElement,
+      }) => {
         if (disposed || !host.current) return;
         defineImgAutoParallax();
-        element = document.createElement("img-auto-parallax");
-        element.setAttribute("src", artwork.src);
-        element.setAttribute("src-depth", depth.src);
-        element.setAttribute("alt", "");
-        element.setAttribute("trigger", "page-hover gyro");
-        element.setAttribute("idle", "sway");
+        const parallaxArt = new ImgAutoParallaxElement();
+        element = parallaxArt;
+        parallaxArt.src = artwork.src;
+        parallaxArt.srcDepth = depth.src;
+        parallaxArt.alt = "";
+        parallaxArt.idle = "sway";
+        parallaxArt.focusDepth = 0.3;
         // A phone shows the art as a short strip, where 3% of its height is a
         // few px: push it further there, and ease the tilt sensor's jitter
         // out over a longer time constant, since the push magnifies it.
         const phone = matchMedia("(max-width: 1000px)").matches;
-        element.setAttribute("strength", phone ? "0.06" : "0.03");
-        element.setAttribute("smoothing", phone ? "450" : "150");
-        element.setAttribute("focus-depth", "0.3");
-        element.toggleAttribute("disabled", !activeRef.current);
-        element.addEventListener("parallax-error", (event) =>
+        parallaxArt.strength = phone ? 0.06 : 0.03;
+        parallaxArt.smoothing = phone ? 450 : 150;
+        parallaxArt.trigger = phone ? "manual" : "page-hover gyro";
+        parallaxArt.disabled = !activeRef.current;
+        parallaxArt.addEventListener("parallax-error", (event) =>
           console.warn(
             "The parallax artwork could not run. The poster remains in place.",
             event,
           ),
         );
-        host.current.append(element);
-        parallax.current = element;
+        host.current.append(parallaxArt);
+        parallax.current = parallaxArt;
+        if (phone) stopTilt = steerByTilt(parallaxArt);
         // iOS shares the tilt only once asked from a tap, and the art takes no taps.
         if (getGyroPermission() === "prompt") {
           askGyro = () => void requestGyroPermission();
@@ -109,6 +117,7 @@ export function FlightBackground() {
     return () => {
       disposed = true;
       if (askGyro) document.removeEventListener("click", askGyro);
+      stopTilt?.();
       element?.remove();
       parallax.current = null;
     };
@@ -122,4 +131,45 @@ export function FlightBackground() {
       <div ref={host} className="artwork-poster artwork-parallax" />
     </div>
   );
+}
+
+/** Degrees of tilt from the resting angle that reach the full shift. */
+const TILT_RANGE = 18;
+/** How far the resting angle follows the held angle per sensor reading. */
+const REST_FOLLOW = 0.02;
+/**
+ * Vertical tilt moves the art less than sideways tilt: the whale's hull and
+ * the cloud line are long horizontal edges, and a vertical shift smears the
+ * whole length of them.
+ */
+const VERTICAL_GAIN = 0.35;
+
+/**
+ * Steers the art from the phone's tilt, as the element's own `gyro` trigger
+ * does, but with the vertical axis damped. Returns the unsubscribe.
+ */
+function steerByTilt(art: { setPointer(x: number | null, y?: number): void }) {
+  let rest: [number, number] | null = null;
+  const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+  const onTilt = (event: DeviceOrientationEvent) => {
+    if (event.beta === null || event.gamma === null) return;
+    const angle = (((screen.orientation?.angle ?? 0) % 360) + 360) % 360;
+    const [x, y] =
+      angle === 90
+        ? [event.beta, -event.gamma]
+        : angle === 270
+          ? [-event.beta, event.gamma]
+          : angle === 180
+            ? [-event.gamma, -event.beta]
+            : [event.gamma, event.beta];
+    rest ??= [x, y];
+    rest[0] += (x - rest[0]) * REST_FOLLOW;
+    rest[1] += (y - rest[1]) * REST_FOLLOW;
+    art.setPointer(
+      clamp((x - rest[0]) / TILT_RANGE),
+      clamp((y - rest[1]) / TILT_RANGE) * VERTICAL_GAIN,
+    );
+  };
+  window.addEventListener("deviceorientation", onTilt);
+  return () => window.removeEventListener("deviceorientation", onTilt);
 }
