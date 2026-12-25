@@ -12,7 +12,7 @@ import {
   MagnifyingGlassIcon,
   PauseIcon,
   PlayIcon,
-} from "@phosphor-icons/react";
+} from "~/components/icons";
 import { useRouter } from "next/navigation";
 import {
   useEffect,

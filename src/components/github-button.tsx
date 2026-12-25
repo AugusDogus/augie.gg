@@ -1,6 +1,6 @@
 "use client";
 
-import { GithubLogoIcon } from "@phosphor-icons/react";
+import { GithubLogoIcon } from "~/components/icons";
 import { Button } from "~/components/ui/button";
 import {
   Tooltip,

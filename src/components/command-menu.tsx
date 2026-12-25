@@ -1,6 +1,6 @@
 "use client";
 
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { MagnifyingGlassIcon } from "~/components/icons";
 import { Dialog } from "radix-ui";
 import { useEffect } from "react";
 import { CommandPanel } from "~/components/command-menu/panel";

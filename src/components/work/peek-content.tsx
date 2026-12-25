@@ -3,11 +3,11 @@
 import {
   CaretLeftIcon,
   CaretRightIcon,
-  CheckIcon,
+  CheckBoldIcon,
   ExportIcon,
   LinkIcon,
   XIcon,
-} from "@phosphor-icons/react";
+} from "~/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { useCoarse } from "~/components/command-menu/platform";
 import { Button } from "~/components/ui/button";
@@ -101,7 +101,7 @@ function ShareControl({ project }: { project: Project }) {
                 )}
               </span>
               <span data-active={shared === "copied"} className="text-live">
-                <CheckIcon weight="bold" aria-hidden="true" />
+                <CheckBoldIcon aria-hidden="true" />
               </span>
             </span>
           </Button>

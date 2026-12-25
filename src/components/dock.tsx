@@ -1,6 +1,10 @@
 "use client";
 
-import { ArrowUpRightIcon, PauseIcon, PlayIcon } from "@phosphor-icons/react";
+import {
+  ArrowUpRightIcon,
+  PauseFillIcon,
+  PlayFillIcon,
+} from "~/components/icons";
 import { useEffect, useSyncExternalStore } from "react";
 import { toggleAnimation, usePlaying } from "~/components/flight-background";
 import {
@@ -114,9 +118,9 @@ export function Dock({ column = "home" }: { column?: keyof typeof COLUMN }) {
               className="text-fg-2 hover:text-fg relative -mr-1 grid size-8 place-items-center rounded-full transition-[background-color,color,scale] duration-150 ease-out before:absolute before:-inset-1 hover:bg-white/[.08] focus-visible:outline-offset-0 active:scale-[.97] aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:bg-transparent aria-disabled:active:scale-100 motion-reduce:hidden noscript:hidden [&_svg]:size-4"
             >
               {playing ? (
-                <PauseIcon weight="fill" aria-hidden="true" />
+                <PauseFillIcon aria-hidden="true" />
               ) : (
-                <PlayIcon weight="fill" aria-hidden="true" />
+                <PlayFillIcon aria-hidden="true" />
               )}
             </button>
           </TooltipTrigger>

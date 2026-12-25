@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileTextIcon } from "@phosphor-icons/react/ssr";
+import { FileTextIcon } from "~/components/icons";
 import { Activity } from "~/components/activity";
 import { CommandMenu, CommandMenuTrigger } from "~/components/command-menu";
 import { CopyEmailButton } from "~/components/copy-email";

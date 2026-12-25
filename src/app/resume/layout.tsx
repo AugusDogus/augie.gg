@@ -4,7 +4,7 @@ import {
   ArrowUpRightIcon,
   CaretLeftIcon,
   FilePdfIcon,
-} from "@phosphor-icons/react/ssr";
+} from "~/components/icons";
 import { Dock } from "~/components/dock";
 import { Button } from "~/components/ui/button";
 import { Resume } from "~/lib/resume";
