@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretDownIcon, LockSimpleIcon } from "@phosphor-icons/react";
+import { CaretDownIcon, LockSimpleIcon } from "~/components/icons";
 import Image from "next/image";
 import {
   type FocusEvent,

@@ -4,7 +4,7 @@ import {
   ArrowUpRightIcon,
   GitMergeIcon,
   LockSimpleIcon,
-} from "@phosphor-icons/react";
+} from "~/components/icons";
 import type { ComponentType, ReactNode, Ref } from "react";
 import { STATUS_LABEL, StatusIcon, statusOf } from "~/components/status-icon";
 import { Button } from "~/components/ui/button";

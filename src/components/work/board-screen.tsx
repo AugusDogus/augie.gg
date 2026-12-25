@@ -2,6 +2,11 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import {
+  ArrowSquareOutIcon,
+  CornersInIcon,
+  CornersOutIcon,
+} from "~/components/icons";
+import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -22,38 +27,6 @@ function viewerUrl(board: Board): string {
 /** The glass of the controls laid over the frame, matching the viewer's own. */
 const OVERLAY =
   "border border-white/10 bg-[linear-gradient(180deg,#16232ad9,#0d171ceb)] shadow-[inset_0_1px_0_#ffffff12,0_1px_2px_#00000040,0_8px_24px_-8px_#00000080] backdrop-blur-[16px] backdrop-saturate-[1.4]";
-
-/**
- * Phosphor's regular CornersOut, CornersIn, and ArrowSquareOut, inline:
- * its components carry all six weights each, which every visit to the home
- * page would load for a viewer few open.
- */
-const GLYPHS = {
-  expand:
-    "M216,48V88a8,8,0,0,1-16,0V56H168a8,8,0,0,1,0-16h40A8,8,0,0,1,216,48ZM88,200H56V168a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H88a8,8,0,0,0,0-16Zm120-40a8,8,0,0,0-8,8v32H168a8,8,0,0,0,0,16h40a8,8,0,0,0,8-8V168A8,8,0,0,0,208,160ZM88,40H48a8,8,0,0,0-8,8V88a8,8,0,0,0,16,0V56H88a8,8,0,0,0,0-16Z",
-  collapse:
-    "M152,96V48a8,8,0,0,1,16,0V88h40a8,8,0,0,1,0,16H160A8,8,0,0,1,152,96ZM96,152H48a8,8,0,0,0,0,16H88v40a8,8,0,0,0,16,0V160A8,8,0,0,0,96,152Zm112,0H160a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V168h40a8,8,0,0,0,0-16ZM96,40a8,8,0,0,0-8,8V88H48a8,8,0,0,0,0,16H96a8,8,0,0,0,8-8V48A8,8,0,0,0,96,40Z",
-  away: "M224,104a8,8,0,0,1-16,0V59.32l-66.33,66.34a8,8,0,0,1-11.32-11.32L196.68,48H152a8,8,0,0,1,0-16h64a8,8,0,0,1,8,8Zm-40,24a8,8,0,0,0-8,8v72H48V80h72a8,8,0,0,0,0-16H48A16,16,0,0,0,32,80V208a16,16,0,0,0,16,16H176a16,16,0,0,0,16-16V136A8,8,0,0,0,184,128Z",
-} as const;
-
-function Glyph({
-  name,
-  className,
-}: {
-  name: keyof typeof GLYPHS;
-  className?: string;
-}) {
-  return (
-    <svg
-      viewBox="0 0 256 256"
-      fill="currentColor"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d={GLYPHS[name]} />
-    </svg>
-  );
-}
 
 function subscribeNothing() {
   return () => undefined;
@@ -96,7 +69,11 @@ function Expand({
             onClick={onToggle}
             className={className}
           >
-            <Glyph name={fullscreen ? "collapse" : "expand"} />
+            {fullscreen ? (
+              <CornersInIcon aria-hidden="true" />
+            ) : (
+              <CornersOutIcon aria-hidden="true" />
+            )}
           </button>
         ) : (
           <a
@@ -106,7 +83,7 @@ function Expand({
             aria-label={label}
             className={className}
           >
-            <Glyph name="away" />
+            <ArrowSquareOutIcon aria-hidden="true" />
           </a>
         )}
       </TooltipTrigger>

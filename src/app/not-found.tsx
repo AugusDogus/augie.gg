@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CaretLeftIcon, FileTextIcon } from "@phosphor-icons/react/ssr";
+import { CaretLeftIcon, FileTextIcon } from "~/components/icons";
 import { Dock } from "~/components/dock";
 import { Button } from "~/components/ui/button";
 import { WhaleLoader } from "~/components/work/whale-loader";

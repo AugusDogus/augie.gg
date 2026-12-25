@@ -1,6 +1,10 @@
 "use client";
 
-import { CheckIcon, CopyIcon, EnvelopeSimpleIcon } from "@phosphor-icons/react";
+import {
+  CheckBoldIcon,
+  CopyIcon,
+  EnvelopeSimpleIcon,
+} from "~/components/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cheer } from "~/components/flight-background";
 import { Button, buttonVariants } from "~/components/ui/button";
@@ -140,7 +144,7 @@ export function CopyEmailButton() {
               {EMAIL}
             </span>
             <span data-active={state.phase === "copied"}>
-              <CheckIcon weight="bold" aria-hidden="true" />
+              <CheckBoldIcon aria-hidden="true" />
               Copied
             </span>
             {manual?.kind === "keys" ? (
@@ -242,7 +246,7 @@ export function CopyEmailLink() {
             <CopyIcon aria-hidden="true" />
           </span>
           <span data-active={state.phase === "copied"}>
-            <CheckIcon weight="bold" aria-hidden="true" />
+            <CheckBoldIcon aria-hidden="true" />
           </span>
         </span>
       </button>
