@@ -14,7 +14,7 @@
   /* Primary, secondary, and tertiary text on dark glass. */
   --color-fg: #f2f6f7;
   --color-fg-2: #eef4f6ad;
-  --color-fg-3: #eef4f682;
+  --color-fg-3: #eef4f68a;
   --color-accent: #8fe3f0;
   --color-line: #ffffff14;
   --color-progress: #f2c94c;
@@ -161,6 +161,18 @@
 @media (max-width: 600px) {
   :root {
     --gutter: max(18px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+/* Forced colors drop the glass and the scrim, which leaves text over the bare
+   painting: show the visitor's own background instead. */
+@media (forced-colors: active) {
+  .artwork {
+    opacity: 0;
+  }
+  /* A filled button is told by its fill alone, which goes too. */
+  [data-slot="button"][data-variant="primary"]:not(:focus-visible) {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
   }
 }
 /* The name travels between home and the résumé (NameHeading): one move,
