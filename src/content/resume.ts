@@ -65,7 +65,7 @@ export const resume: Resume = {
       points: [
         "Lead maintainer and primary point of contact for [AMLI.com](https://www.amli.com), responsible for architecture, reliability, and delivery.",
         "Designed and led the migration from Create React App to Next.js with TypeScript, Tailwind, tRPC, and shadcn/ui. The first migrated page cut Speed Index from 6.1s to 1.1s and Total Blocking Time from 2,940ms to 620ms.",
-        "Designed and built Ask AMLI, an internal AI assistant with role-scoped access to company data, Power BI, and financial reporting. It rolled out company-wide in October 2026 and reached 130 users in its first month.",
+        "Designed and built Ask AMLI, an internal AI assistant with role-scoped access to company data, Power BI, and financial reporting. It rolled out company-wide in October 2026 and replaced AMLI's policy software in December.",
         "Designed and built AMLI Studio, where developers, QA, and marketing review pull request previews, sign off changes, and schedule deployments. It ties together Azure DevOps, Microsoft Teams, Outlook, and Smartsheet.",
         "Architected the CI/CD pipelines in Azure DevOps and cut build and deploy time from over 30 minutes to about 11.",
         "Built the test suites: 200+ end-to-end Playwright tests on AMLI.com that run on every pull request and nightly, and 3,000+ automated tests each on Ask AMLI and AMLI Studio.",
