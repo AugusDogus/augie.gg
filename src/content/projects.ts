@@ -131,6 +131,294 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    title: "hmawl",
+    href: "https://github.com/AugusDogus/hmawl",
+    date: "2026-12-26",
+    blurb:
+      "A decompilation of the GameCube game Harvest Moon: A Wonderful Life that builds the original executable and modules byte for byte.",
+    media: [
+      {
+        kind: "image",
+        src: "/work/hmawl/banner.webp",
+        alt: "The title Harvest Moon: A Wonderful Life above Forget-Me-Not Valley.",
+        width: 1680,
+        height: 528,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "gamecube",
+    href: "https://github.com/AugusDogus/gamecube",
+    date: "2026-12-15",
+    blurb:
+      "A programming language with four words: GameCube, game cube, dolphin and Nintendo. Its compiler is written in it.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/gamecube/desktop.mp4",
+        poster: "/work/gamecube/desktop-poster.webp",
+        alt: "A gamecube program fills the left side with the words GameCube, game cube, dolphin and Nintendo, then a terminal runs it to print Hello World! and runs another that plays FizzBuzz up to 15.",
+        width: 1280,
+        height: 800,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "gboard-hex",
+    href: "https://github.com/AugusDogus/gboard-hex",
+    date: "2026-12-13",
+    blurb:
+      "Puts [Hex](https://github.com/anomalyco/hex) dictation, which runs on the phone, behind Gboard's microphone.",
+    media: [
+      {
+        kind: "image",
+        src: "/work/gboard-hex/keyboard.webp",
+        alt: "Gboard's keyboard listens with its microphone lit while the dictated words The green apple. sit in the text field above it.",
+        width: 1280,
+        height: 733,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "contribution-widget",
+    href: "https://github.com/AugusDogus/contribution-widget",
+    date: "2026-12-04",
+    blurb:
+      "Your GitHub contribution graph, streak and count for today as an Android home screen widget.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/contribution-widget/desktop.mp4",
+        poster: "/work/contribution-widget/desktop-poster.webp",
+        alt: "The home screen widget shows a 343 day streak, 95 contributions today and a graph from June to November, which ripples away when tapped and writes itself back in.",
+        width: 1000,
+        height: 330,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "aug.dog",
+    href: "https://github.com/AugusDogus/aug.dog-links",
+    date: "2026-12-01",
+    blurb:
+      "A link shortener for one person, with click stats and an MCP server.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/aug-dog/desktop.mp4",
+        poster: "/work/aug-dog/desktop-poster.webp",
+        alt: "In the aug.dog dashboard, with made-up links, a recipe address is shortened to aug.dog/brisket and joins the list, then the stats for aug.dog/trail-map show 148 clicks by day, referrer and device.",
+        width: 1280,
+        height: 800,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "jps60/bonehilda",
+    href: "https://github.com/jps60/bonehilda/pull/3",
+    date: "2026-11-21",
+    blurb:
+      "Idle housekeeping, a walking return to her coffin, and new outfits for a Valheim mod's skeletal maid.",
+    labels: ["oss"],
+    media: [
+      {
+        kind: "video",
+        src: "/work/bonehilda/desktop.mp4",
+        poster: "/work/bonehilda/desktop-poster.webp",
+        alt: "In Valheim, Bonehilda, a skeleton in a red maid outfit, walks out from her coffin and across a wooden hall.",
+        width: 768,
+        height: 608,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "copy-direct-link",
+    href: "https://github.com/AugusDogus/copy-direct-link",
+    date: "2026-11-21",
+    blurb:
+      "Makes Share in the Google app give you the real link to a page instead of a share.google one.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/copy-direct-link/desktop.mp4",
+        poster: "/work/copy-direct-link/desktop-poster.webp",
+        alt: "Two phones share the same article from the Google app. Before, the link is a share.google address. After, it is the article's full address.",
+        width: 960,
+        height: 926,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "longshot",
+    href: "https://github.com/AugusDogus/longshot",
+    date: "2026-11-21",
+    blurb: "Scrolling screenshots for Android, saved as one lossless image.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/longshot/desktop.mp4",
+        poster: "/work/longshot/desktop-poster.webp",
+        alt: "Longshot scrolls through augie.gg on a phone while the saved screenshot beside it grows to the length of the page.",
+        width: 1280,
+        height: 680,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "tin",
+    href: "https://github.com/AugusDogus/tin",
+    date: "2026-11-20",
+    blurb:
+      "Double-tap Shift to capture what you're looking at, say what it's for, and leave it for an agent to pick up.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/tin/desktop.mp4",
+        poster: "/work/tin/desktop-poster.webp",
+        alt: "A made-up post about a grappling hook is captured with a double tap of Shift and a spoken note, This is the swing feel I want. Save it for the platformer., then appears as a saved capture with its text, note and pictures.",
+        width: 1280,
+        height: 674,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "discord-mcp",
+    href: "https://github.com/AugusDogus/discord-mcp",
+    date: "2026-11-15",
+    blurb:
+      "A self-hosted MCP server that lets agents read and use your Discord account, reachable only over your tailnet.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/discord-mcp/desktop.mp4",
+        poster: "/work/discord-mcp/desktop-poster.webp",
+        alt: "With made-up messages, an agent searches a Discord channel for the game night date, finds it undecided, and posts a poll asking Friday or Saturday.",
+        width: 1280,
+        height: 800,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "usenet-rs",
+    href: "https://github.com/AugusDogus/usenet-rs",
+    date: "2026-11-12",
+    blurb:
+      "A Rust library that reads Usenet releases as files, so a video can play and seek without downloading all of it.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/usenet-rs/desktop.mp4",
+        poster: "/work/usenet-rs/desktop-poster.webp",
+        alt: "A diagram of a file as a grid of articles. A few near the start are fetched while it plays, then a seek to 66% fetches one article there and carries on from it.",
+        width: 1280,
+        height: 800,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "openrcs",
+    href: "https://github.com/AugusDogus/openrcs",
+    date: "2026-11-06",
+    blurb:
+      "Lets agents read and send your Android phone's texts, SMS and RCS, over MCP.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/openrcs/desktop.mp4",
+        poster: "/work/openrcs/desktop-poster.webp",
+        alt: "With made-up messages, an agent searches a phone's texts to find that dinner with Emma is Saturday at 7, then texts her I'll bring dessert!",
+        width: 1280,
+        height: 800,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "vencord-mcp",
+    href: "https://github.com/AugusDogus/vencord-mcp",
+    date: "2026-11-03",
+    blurb:
+      "A Vencord plugin that lets agents read your Discord, and only read it.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/vencord-mcp/desktop.mp4",
+        poster: "/work/vencord-mcp/desktop-poster.webp",
+        alt: "With made-up messages, an agent is asked what it missed, reads three unread messages in a Discord channel and sums them up without marking them read.",
+        width: 1280,
+        height: 800,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "wend",
+    href: "https://github.com/AugusDogus/wend",
+    date: "2026-11-01",
+    blurb:
+      "A launcher for Android car head units, with the real Google Maps running live in the home screen.",
+    labels: ["active"],
+    media: [
+      {
+        kind: "video",
+        src: "/work/wend/desktop.mp4",
+        poster: "/work/wend/desktop-poster.webp",
+        alt: "The Wend home screen shows music controls beside a live Google Maps route, then a video plays full screen with the map floating over it, and the map returns full screen with the video floating instead.",
+        width: 1280,
+        height: 720,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "bedside.news",
+    href: "https://bedside.news",
+    date: "2026-10-23",
+    blurb:
+      "A private page for sharing updates with family and friends when someone is in the hospital.",
+    labels: ["active"],
+    media: [
+      {
+        kind: "video",
+        src: "/work/bedside-news/desktop.mp4",
+        poster: "/work/bedside-news/desktop-poster.webp",
+        alt: "On John's made-up page, an update titled Sitting up and asking for coffee is posted, joins the top of the timeline, and arrives as a notification on a phone.",
+        width: 1280,
+        height: 720,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "Morphe patches",
+    href: "https://github.com/AugusDogus/youtube-hold-lock",
+    date: "2026-10-21",
+    blurb:
+      "Small fixes for Android apps: [hold for 2x and drag to lock it](https://github.com/AugusDogus/youtube-hold-lock) in YouTube, [web search instead of Ask Grok](https://github.com/AugusDogus/twitter-web-search) in Twitter, and [a WebView crash](https://github.com/AugusDogus/android-webview-thermal-fix) on car head units.",
+    media: [
+      {
+        kind: "video",
+        src: "/work/morphe-patches/desktop.mp4",
+        poster: "/work/morphe-patches/desktop-poster.webp",
+        alt: "In the YouTube app, holding the video plays it at 2x, and dragging down closes a lock that keeps the speed after letting go.",
+        width: 1000,
+        height: 836,
+        frame: "desktop",
+      },
+    ],
+  },
   // 2026
   {
     title: "siri-remote-bridge",
@@ -253,6 +541,24 @@ export const projects: Project[] = [
         alt: "A six-player Root match on the Mountain map, with six faction portraits down the left side and the mod's Invite friends and Match buttons at the top right.",
         width: 1920,
         height: 1080,
+        frame: "desktop",
+      },
+    ],
+  },
+  {
+    title: "Compositor",
+    href: "https://github.com/AugusDogus/Compositor",
+    date: "2026-09-21",
+    blurb:
+      "A layered image editor for Linux, built in Rust as a fork of [Robbie Tilton's Compositor](https://github.com/robbietilton/Compositor) for the Mac.",
+    fork: true,
+    media: [
+      {
+        kind: "image",
+        src: "/work/compositor/workspace.webp",
+        alt: "Compositor with a NASA portrait of Eileen Collins, her background removed by an editable mask, with transform handles around her and the layers panel at the right.",
+        width: 1280,
+        height: 800,
         frame: "desktop",
       },
     ],
