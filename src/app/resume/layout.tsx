@@ -7,7 +7,7 @@ import {
 } from "@phosphor-icons/react/ssr";
 import { Dock } from "~/components/dock";
 import { Button } from "~/components/ui/button";
-import { ResumePdf } from "~/lib/resume-pdf";
+import { Resume } from "~/lib/resume";
 import { cn } from "~/lib/utils";
 
 export const metadata: Metadata = {
@@ -16,7 +16,10 @@ export const metadata: Metadata = {
     "Senior software developer building AMLI.com and Ask AMLI, based in Pensacola, FL. Next.js, TypeScript, React Native, and Rust.",
   alternates: {
     canonical: "/resume",
-    types: { "application/pdf": ResumePdf.HREF },
+    types: {
+      "application/pdf": Resume.PDF_HREF,
+      "text/markdown": Resume.MARKDOWN_HREF,
+    },
   },
 };
 
@@ -47,7 +50,7 @@ export default function ResumeLayout({
           {/* The browser's own viewer prints it or saves it. */}
           <Button variant="secondary" className={toolbarButton} asChild>
             <a
-              href={ResumePdf.HREF}
+              href={Resume.PDF_HREF}
               target="_blank"
               rel="noopener"
               aria-label="Open the résumé as a PDF"
