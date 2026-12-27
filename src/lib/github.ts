@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import { z } from "zod";
 
 const GITHUB_LOGIN = "AugusDogus";
@@ -5,6 +6,8 @@ const ENDPOINT = "https://api.github.com/graphql";
 
 /** One day. The calendar only changes at day granularity. */
 const REVALIDATE_SECONDS = 86_400;
+/** How long a page drawn without a current calendar stands before it tries again. */
+const RETRY_SECONDS = 300;
 
 /**
  * No date arguments: `contributionsCollection` defaults to the trailing twelve
@@ -93,28 +96,69 @@ export type CalendarResult =
   | { ok: true; calendar: ContributionCalendar }
   | { ok: false; reason: string };
 
+/**
+ * The calendar, kept for a day. A failure is thrown rather than returned, since
+ * only what returns is kept: GitHub answers a rate limit with a 200, which the
+ * fetch cache would hold on to like any other.
+ */
+const keptCalendar = unstable_cache(
+  async (): Promise<{ calendar: ContributionCalendar; readAt: number }> => {
+    const result = await requestCalendar();
+    if (!result.ok) throw new Error(result.reason);
+    return { calendar: result.calendar, readAt: Date.now() };
+  },
+  ["contribution-calendar"],
+  { revalidate: REVALIDATE_SECONDS },
+);
+
+/**
+ * A page lives as long as the shortest-lived thing it reads, so reading this
+ * brings it back in minutes instead of a day: after a failure, and when it was
+ * drawn from an expired calendar, which is handed over while a new one is
+ * requested behind it.
+ */
+const retrySoon = unstable_cache(
+  async () => null,
+  ["contribution-calendar-retry"],
+  { revalidate: RETRY_SECONDS },
+);
+
 /** Reads the public contribution calendar; needs a GITHUB_TOKEN with no scopes. */
 export async function fetchContributionCalendar(): Promise<CalendarResult> {
-  const token = process.env.GITHUB_TOKEN;
-  if (!token)
+  // Nothing to retry: only a deploy with a token changes this.
+  if (!process.env.GITHUB_TOKEN)
     return {
       ok: false,
       reason:
         "GITHUB_TOKEN is not set, so the contribution graph is hidden. Add a classic token with no scopes to show it.",
     };
+  try {
+    const { calendar, readAt } = await keptCalendar();
+    if (Date.now() - readAt >= REVALIDATE_SECONDS * 1000) await retrySoon();
+    return { ok: true, calendar };
+  } catch (cause) {
+    await retrySoon();
+    return {
+      ok: false,
+      reason: cause instanceof Error ? cause.message : String(cause),
+    };
+  }
+}
+
+async function requestCalendar(): Promise<CalendarResult> {
   let response: Response;
   try {
     response = await fetch(ENDPOINT, {
       method: "POST",
       headers: {
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
         query: QUERY,
         variables: { login: GITHUB_LOGIN },
       }),
-      next: { revalidate: REVALIDATE_SECONDS },
+      cache: "no-store",
     });
   } catch (cause) {
     return {
@@ -132,7 +176,16 @@ export async function fetchContributionCalendar(): Promise<CalendarResult> {
     };
   }
 
-  const parsed = responseSchema.safeParse(await response.json());
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch (cause) {
+    return {
+      ok: false,
+      reason: `GitHub GraphQL returned ${response.status} with a body that is not JSON: ${String(cause)}`,
+    };
+  }
+  const parsed = responseSchema.safeParse(body);
   if (!parsed.success)
     return {
       ok: false,
