@@ -1,12 +1,9 @@
-import createMDX from "@next/mdx";
-
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   reactCompiler: true,
-  pageExtensions: ["mdx", "ts", "tsx"],
-  experimental: {
-    mdxRs: { mdxType: "gfm" },
-  },
+  // Bundled, its WebAssembly loader matches every file in the repository and
+  // pulls them all into the résumé PDF's function.
+  serverExternalPackages: ["takumi-pdf"],
   // The project cards are drawn at build and served as files. Their route
   // reads each capture by a path it works out, which would otherwise pull
   // every capture and video into its function.
@@ -38,21 +35,8 @@ const nextConfig = {
         source: "/work/:project/:file(.+\\.kicad_(?:pcb|sch))",
         headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }],
       },
-      {
-        // The résumé opens in the browser's viewer, and saves from there
-        // under a name that says whose it is.
-        source: "/resume.pdf",
-        headers: [
-          {
-            key: "Content-Disposition",
-            value: 'inline; filename="augie-luebbers-resume.pdf"',
-          },
-        ],
-      },
     ];
   },
 };
 
-const withMDX = createMDX({});
-
-export default withMDX(nextConfig);
+export default nextConfig;
