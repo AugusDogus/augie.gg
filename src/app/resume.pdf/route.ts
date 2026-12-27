@@ -1,9 +1,8 @@
 import { resume } from "~/content/resume";
 import { ResumePdf } from "~/lib/resume-pdf";
 
-/** Drawn at build, then again at most daily, for the running Twitch count. */
+/** Drawn once, at build, and served as a file. */
 export const dynamic = "force-static";
-export const revalidate = 86_400;
 
 export async function GET() {
   const pdf = await ResumePdf.draw(resume, new Date());
