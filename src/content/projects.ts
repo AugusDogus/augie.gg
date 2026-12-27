@@ -304,14 +304,15 @@ export const projects: Project[] = [
     ],
   },
   {
-    title: "teams-rs",
+    title: "teams.rs",
+    href: "https://teams.rs",
     date: "2026-08-26",
-    blurb: "A native Linux Microsoft Teams client, written in Rust.",
-    labels: ["wip"],
-    private: true,
+    blurb:
+      "A native Microsoft Teams client for Linux and macOS, written in Rust.",
+    labels: ["active"],
     featured: 5,
     highlight:
-      "Built on GPUI, the GPU-accelerated UI framework behind the Zed editor",
+      "Chat, calendar, calls, and on-device transcripts, plus an MCP server for agents",
     media: [
       {
         kind: "video",
@@ -499,10 +500,10 @@ export const projects: Project[] = [
   },
   {
     title: "Goodix fingerprint reader driver",
+    href: "https://github.com/AugusDogus/fingerprint",
     date: "2026-07-13",
-    blurb: "Reverse engineering the protocol to get it working on Linux.",
-    labels: ["wip"],
-    private: true,
+    blurb:
+      "Linux support for a Goodix fingerprint reader, built by reverse engineering its Windows driver.",
     media: [
       {
         kind: "video",
@@ -699,8 +700,8 @@ export const projects: Project[] = [
     title: "tak2",
     href: "https://github.com/AugusDogus/tak2",
     date: "2026-03-20",
-    blurb: "A decompilation of the GameCube game Tak 2: The Staff of Dreams.",
-    labels: ["wip"],
+    blurb:
+      "A decompilation of the GameCube game Tak 2: The Staff of Dreams that builds the original executable byte for byte.",
     media: [
       {
         kind: "video",
@@ -835,10 +836,10 @@ export const projects: Project[] = [
   },
   {
     title: "nimbus",
+    href: "https://github.com/AugusDogus/nimbus",
     date: "2026-02-03",
     blurb: "A self-hosted Google Drive replacement.",
-    labels: ["wip"],
-    private: true,
+    labels: ["active"],
     media: [
       {
         kind: "video",
@@ -986,7 +987,7 @@ export const projects: Project[] = [
     labels: ["active"],
     featured: 4,
     highlight:
-      "iOS, Android, and browser extension on one tRPC API; tabs arrive live over SSE",
+      "Native iOS and Android apps and a browser extension on Cloudflare Workers and Durable Objects",
     media: [
       {
         kind: "video",
@@ -1100,7 +1101,7 @@ export const projects: Project[] = [
     labels: ["active"],
     featured: 3,
     highlight:
-      "End-to-end encrypted with MLS (RFC 9420) via OpenMLS in Rust, bridged to React Native",
+      "End-to-end encrypted with MLS (RFC 9420) in one Rust core under native SwiftUI and Jetpack Compose apps",
     media: [
       {
         kind: "video",
@@ -1176,8 +1177,7 @@ export const projects: Project[] = [
       "One search across salvage yard inventory nationwide, with alerts when a match arrives.",
     labels: ["active"],
     featured: 2,
-    highlight:
-      "220k+ vehicles across 200+ yards and seven inventory networks, with paid plans",
+    highlight: "530k+ vehicles at 420+ yards, with paid plans",
     media: [
       {
         kind: "video",
@@ -1253,7 +1253,7 @@ export const projects: Project[] = [
     labels: ["wip"],
     featured: 1,
     highlight:
-      "Native GameCube and Wii clients in C: H.264 over HLS, TLS 1.2, synced with web viewers",
+      "Web, desktop, iOS, and Android, plus GameCube and Wii clients in C: H.264 over HLS, TLS",
     media: [
       {
         kind: "video",
