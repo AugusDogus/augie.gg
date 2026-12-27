@@ -56,7 +56,7 @@ export const resume: Resume = {
     { text: "github.com/AugusDogus", href: GITHUB_URL },
   ],
   summary:
-    "I lead AMLI.com and built Ask AMLI, the company's internal AI assistant. On my own time I build and ship products, including a salvage yard search engine with paid plans and an end-to-end encrypted messenger.",
+    "I lead AMLI.com and built Ask AMLI, the company's AI assistant, and AMLI Studio, where the team reviews and ships its work. On my own time I build and ship products, from a paid salvage yard search engine to a native Teams client.",
   work: [
     {
       title: "Senior Software Developer",
@@ -65,9 +65,10 @@ export const resume: Resume = {
       points: [
         "Lead maintainer and primary point of contact for [AMLI.com](https://www.amli.com), responsible for architecture, reliability, and delivery.",
         "Designed and led the migration from Create React App to Next.js with TypeScript, Tailwind, tRPC, and shadcn/ui. The first migrated page cut Speed Index from 6.1s to 1.1s and Total Blocking Time from 2,940ms to 620ms.",
-        "Designed and built Ask AMLI, an internal AI assistant with role-scoped access to company data, Power BI, and financial reporting. It rolled out company-wide in October 2026 and passed 120 active users in its first month.",
-        "Architected the CI/CD pipelines in Azure DevOps and cut build and deploy time from over 30 minutes to about 6.",
-        "Built the test suites: 110+ end-to-end Playwright tests on AMLI.com that run on every pull request and nightly, and 2,000+ automated tests on Ask AMLI.",
+        "Designed and built Ask AMLI, an internal AI assistant with role-scoped access to company data, Power BI, and financial reporting. It rolled out company-wide in October 2026 and reached 130 users in its first month.",
+        "Designed and built AMLI Studio, where developers, QA, and marketing review pull request previews, sign off changes, and schedule deployments. It ties together Azure DevOps, Microsoft Teams, Outlook, and Smartsheet.",
+        "Architected the CI/CD pipelines in Azure DevOps and cut build and deploy time from over 30 minutes to about 11.",
+        "Built the test suites: 200+ end-to-end Playwright tests on AMLI.com that run on every pull request and nightly, and 3,000+ automated tests each on Ask AMLI and AMLI Studio.",
         "Instrumented AMLI.com with Sentry for error tracking, performance monitoring, and cache observability.",
         "Led the team's adoption of AI-assisted development: introduced Cursor and CodeRabbit, then convinced leadership to move to T3 Code on agent subscriptions as usage outgrew metered plans, and to enroll the whole team in [MEGA](https://mega.dev).",
         "Reviewed code for and mentored developers at every level, senior engineers included, upskilling the team on TypeScript, React, and AI-assisted workflows. Interviewed developer candidates.",
@@ -80,9 +81,8 @@ export const resume: Resume = {
       when: "Jun 2020 – Dec 2022",
       points: [
         "Shipped floor plan, image, form, and tour scheduling features on the legacy React site.",
-        "Rebuilt Prismic content caching on Redis with webhook invalidation, after which 503 downtime alerts fell from 24 in four months to near zero.",
+        "Rebuilt content caching on Redis, after which 503 downtime alerts fell from 24 in four months to near zero.",
         "Set up Dependabot on Azure Pipelines for automated dependency updates, and wrote and maintained unit tests.",
-        "Resolved production issues, accessibility findings, and UI bugs, and helped teammates estimate sprint work.",
       ],
     },
     {
@@ -90,27 +90,34 @@ export const resume: Resume = {
       org: "University of West Florida",
       when: "Jan 2017 – Jul 2019",
       points: [
-        "Designed and built a multi-platform Progressive Web App for web, Android, and iOS, used by faculty, staff, and students.",
-        "Translated UI/UX designs into frontend components and tested the app for quality and correctness.",
+        "Designed and built a Progressive Web App for web, Android, and iOS, used by faculty, staff, and students.",
       ],
     },
   ],
   projects: [
     {
       label: "[junkyardindex.com](https://junkyardindex.com)",
-      text: "One search across salvage yard inventory nationwide, with alerts when a match arrives. 220k+ vehicles across 200+ yards and seven inventory networks, with paid plans.",
+      text: "One search across salvage yard inventory nationwide, with alerts when a match arrives. 530k+ vehicles at 420+ yards, with paid plans.",
     },
     {
       label: "[whisp.chat](https://whisp.chat)",
-      text: "Ephemeral photos, videos, and messages for close friends. End-to-end encrypted with MLS (RFC 9420) via OpenMLS in Rust, bridged to React Native.",
+      text: "Ephemeral photos, videos, and messages for close friends. End-to-end encrypted with MLS (RFC 9420), post-quantum where every device supports it, in one Rust core under native SwiftUI and Jetpack Compose apps.",
+    },
+    {
+      label: "[teams.rs](https://teams.rs)",
+      text: "A native Microsoft Teams client for Linux and macOS, in Rust. Chat, calendar, calls, and on-device transcripts, plus an MCP server for agents.",
     },
     {
       label: "[opentab.sh](https://opentab.sh)",
-      text: "Sends tabs between a browser and a phone. iOS, Android, and a browser extension on one tRPC API, with tabs arriving live over SSE.",
+      text: "Sends tabs between a browser and a phone. Native iOS and Android apps and a browser extension on Cloudflare Workers and Durable Objects, with encrypted notifications and a self-hosted option.",
     },
     {
       label: "[multiplex](https://github.com/AugusDogus/multiplex)",
-      text: "Synced Plex watch parties, built after Plex retired Watch Together. Native GameCube and Wii clients in C (H.264 over HLS, TLS 1.2), in sync with web viewers.",
+      text: "A Plex client with synced watch parties for web, desktop, iOS, and Android, built after Plex retired Watch Together. GameCube and Wii clients in C play along (H.264 over HLS, TLS).",
+    },
+    {
+      label: "Decompilations",
+      text: "[Tak 2](https://github.com/AugusDogus/tak2) and [Harvest Moon: A Wonderful Life](https://github.com/AugusDogus/hmawl) for GameCube, both matching byte for byte.",
     },
     {
       label: "Open source",
@@ -124,7 +131,7 @@ export const resume: Resume = {
     },
     {
       label: "Frontend & Mobile",
-      text: "React, Next.js, TanStack Start, Astro, Tailwind CSS, shadcn/ui, React Native, Expo",
+      text: "React, Next.js, TanStack Start, Astro, Tailwind, shadcn/ui, React Native, SwiftUI, Jetpack Compose",
     },
     {
       label: "Backend & AI",
